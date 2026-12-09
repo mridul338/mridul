@@ -93,7 +93,9 @@ def rolling_returns(series, years=3, step_days=7):
     """{end_date: CAGR} for each rolling window, sampled weekly."""
     out = {}
     first_end = series[0][0] + timedelta(days=round(years * DAYS_PER_YEAR))
-    d = first_end
+    # Align sample dates to a fixed weekly grid so different funds share dates.
+    anchor = date(2000, 1, 3)
+    d = first_end + timedelta(days=(anchor - first_end).days % step_days)
     last = series[-1][0]
     while d <= last:
         pt = nav_on_or_before(series, d)
